@@ -50,4 +50,3 @@ class DocumentLoader(ABC):
             "file_extension": self.file_path.suffix.lower().lstrip("."),
             "file_path": str(self.file_path),
         }
-

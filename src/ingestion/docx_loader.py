@@ -71,9 +71,7 @@ class DOCXLoader(DocumentLoader):
 
             document = Document(content=full_text, metadata=metadata)
 
-            logger.info(
-                f"Loaded DOCX with {len(paragraphs)} paragraphs: {self.file_path.name}"
-            )
+            logger.info(f"Loaded DOCX with {len(paragraphs)} paragraphs: {self.file_path.name}")
             return [document]
 
         except Exception as e:
@@ -123,9 +121,6 @@ class DOCXLoader(DocumentLoader):
             for key, value in fields.items():
                 if value:
                     # Convert datetime to string
-                    metadata[key] = (
-                        str(value) if hasattr(value, "isoformat") else value
-                    )
+                    metadata[key] = str(value) if hasattr(value, "isoformat") else value
 
         return metadata
-

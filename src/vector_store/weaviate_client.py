@@ -43,7 +43,7 @@ class WeaviateClient:
         try:
             # Parse URL to extract host (remove protocol and port)
             host = self.url.replace("http://", "").replace("https://", "").split(":")[0]
-            
+
             # Connect with or without auth
             if self.api_key:
                 self.client = weaviate.connect_to_custom(
@@ -228,11 +228,13 @@ class WeaviateClient:
                     # Parse metadata JSON
                     metadata = json.loads(result.properties.get("metadata_json", "{}"))
 
-                    documents.append({
-                        "content": result.properties.get("content", ""),
-                        "metadata": metadata,
-                        "similarity_score": similarity,
-                    })
+                    documents.append(
+                        {
+                            "content": result.properties.get("content", ""),
+                            "metadata": metadata,
+                            "similarity_score": similarity,
+                        }
+                    )
 
             logger.info(f"Found {len(documents)} documents above threshold {min_similarity}")
 
@@ -286,4 +288,3 @@ class WeaviateClient:
         except Exception as e:
             logger.error(f"Error getting collection stats: {e}")
             return {"collection": self.collection_name, "object_count": 0}
-

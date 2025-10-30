@@ -33,9 +33,7 @@ class SemanticCache:
         """
         self.redis_url = redis_url or settings.redis_url
         self.ttl_seconds = ttl_seconds or settings.cache_ttl_seconds
-        self.similarity_threshold = (
-            similarity_threshold or settings.semantic_cache_threshold
-        )
+        self.similarity_threshold = similarity_threshold or settings.semantic_cache_threshold
 
         self.redis_client: redis.Redis | None = None
         self.embedding_service: EmbeddingService | None = None
@@ -77,9 +75,7 @@ class SemanticCache:
         hash_input = f"{query}:{json.dumps(filters, sort_keys=True) if filters else ''}"
         return hashlib.sha256(hash_input.encode()).hexdigest()
 
-    async def get(
-        self, query: str, filters: dict[str, Any] | None = None
-    ) -> dict[str, Any] | None:
+    async def get(self, query: str, filters: dict[str, Any] | None = None) -> dict[str, Any] | None:
         """
         Get cached response if available.
 
@@ -221,4 +217,3 @@ class SemanticCache:
                 "misses": self.misses,
                 "hit_rate": 0,
             }
-

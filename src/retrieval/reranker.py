@@ -73,4 +73,3 @@ class CohereReranker(Reranker):
         """Rerank using Cohere API."""
         logger.warning("Cohere reranking not yet implemented")
         return documents[:top_k]
-

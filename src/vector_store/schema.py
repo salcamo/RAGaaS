@@ -132,4 +132,3 @@ class WeaviateSchema:
             return False
 
         return True
-

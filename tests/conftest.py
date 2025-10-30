@@ -58,4 +58,3 @@ async def client(app) -> AsyncGenerator:
 
     with TestClient(app) as test_client:
         yield test_client
-

@@ -25,16 +25,16 @@ async def lifespan(app: FastAPI):
     # Startup
     logger.info(f"Starting RAGaaS in {settings.environment} mode")
     logger.info(f"LangSmith tracing: {settings.langchain_tracing_v2}")
-    
+
     # Import routes here to ensure all dependencies are initialized
     from src.api.routes import health, ingest, query
-    
+
     app.include_router(health.router, tags=["health"])
     app.include_router(ingest.router, prefix="/api/v1", tags=["ingestion"])
     app.include_router(query.router, prefix="/api/v1", tags=["query"])
-    
+
     yield
-    
+
     # Shutdown
     logger.info("Shutting down RAGaaS")
 
@@ -70,4 +70,3 @@ async def root():
         "status": "running",
         "environment": settings.environment,
     }
-

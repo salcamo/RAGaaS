@@ -43,9 +43,7 @@ class DocumentIngestionPipeline:
         """
         self.chunk_size = chunk_size or settings.chunk_size
         self.chunk_overlap = chunk_overlap or settings.chunk_overlap
-        self.chunker = TextChunker(
-            chunk_size=self.chunk_size, chunk_overlap=self.chunk_overlap
-        )
+        self.chunker = TextChunker(chunk_size=self.chunk_size, chunk_overlap=self.chunk_overlap)
 
     def get_loader(self, file_path: Path) -> DocumentLoader:
         """
@@ -108,9 +106,7 @@ class DocumentIngestionPipeline:
                 }
 
                 # Chunk the document
-                chunks = self.chunker.chunk_text(
-                    text=doc.content, metadata=base_metadata
-                )
+                chunks = self.chunker.chunk_text(text=doc.content, metadata=base_metadata)
 
                 all_chunks.extend(chunks)
 
@@ -225,4 +221,3 @@ class DocumentIngestionPipeline:
         )
 
         return results
-

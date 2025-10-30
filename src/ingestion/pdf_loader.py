@@ -64,9 +64,7 @@ class PDFLoader(DocumentLoader):
 
                 documents.append(Document(content=text, metadata=metadata))
 
-            logger.info(
-                f"Loaded {len(documents)} pages from PDF: {self.file_path.name}"
-            )
+            logger.info(f"Loaded {len(documents)} pages from PDF: {self.file_path.name}")
             return documents
 
         except Exception as e:
@@ -96,4 +94,3 @@ class PDFLoader(DocumentLoader):
                         metadata[our_key] = str(value)
 
         return metadata
-

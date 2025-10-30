@@ -235,4 +235,3 @@ Provide a clear, accurate answer based on the context above:"""
         self.prompt_template = new_template
         self.prompt = ChatPromptTemplate.from_template(new_template)
         logger.info("Updated RAG prompt template")
-

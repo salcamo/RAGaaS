@@ -145,9 +145,7 @@ class PlainTextLoader(DocumentLoader):
 
             metadata = {
                 **self.get_file_metadata(),
-                "document_type": (
-                    "markdown" if self.file_path.suffix.lower() == ".md" else "text"
-                ),
+                "document_type": ("markdown" if self.file_path.suffix.lower() == ".md" else "text"),
                 "line_count": len(content.splitlines()),
             }
 
@@ -159,4 +157,3 @@ class PlainTextLoader(DocumentLoader):
         except Exception as e:
             logger.error(f"Error loading text file {self.file_path}: {e}")
             raise
-

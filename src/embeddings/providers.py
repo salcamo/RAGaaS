@@ -163,22 +163,19 @@ class SentenceTransformersEmbeddingProvider(BaseEmbeddingProvider):
         self.dimensions = 384  # Default for all-MiniLM-L6-v2
 
         logger.warning(
-            "Sentence Transformers provider not fully implemented. "
-            "Use OpenAI or Cohere for now."
+            "Sentence Transformers provider not fully implemented. " "Use OpenAI or Cohere for now."
         )
 
     async def embed_documents(self, texts: list[str]) -> list[list[float]]:
         """Embed documents (placeholder)."""
         raise NotImplementedError(
-            "Sentence Transformers embedding not yet implemented. "
-            "Use OpenAI or Cohere."
+            "Sentence Transformers embedding not yet implemented. " "Use OpenAI or Cohere."
         )
 
     async def embed_query(self, text: str) -> list[float]:
         """Embed query (placeholder)."""
         raise NotImplementedError(
-            "Sentence Transformers embedding not yet implemented. "
-            "Use OpenAI or Cohere."
+            "Sentence Transformers embedding not yet implemented. " "Use OpenAI or Cohere."
         )
 
 
@@ -226,4 +223,3 @@ class EmbeddingService:
     def get_provider_info(self) -> dict[str, Any]:
         """Get provider information."""
         return self.provider.get_info()
-

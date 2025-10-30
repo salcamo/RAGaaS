@@ -28,9 +28,7 @@ class LangSmithMonitor:
 
             try:
                 self.client = Client()
-                logger.info(
-                    f"LangSmith tracing enabled for project: {settings.langchain_project}"
-                )
+                logger.info(f"LangSmith tracing enabled for project: {settings.langchain_project}")
             except Exception as e:
                 logger.error(f"Failed to initialize LangSmith client: {e}")
                 self.enabled = False
@@ -79,9 +77,7 @@ class LangSmithMonitor:
 
         return decorator
 
-    def log_feedback(
-        self, run_id: str, score: float, comment: str | None = None
-    ) -> None:
+    def log_feedback(self, run_id: str, score: float, comment: str | None = None) -> None:
         """
         Log feedback for a run.
 
@@ -146,9 +142,7 @@ class LangSmithMonitor:
 langsmith_monitor = LangSmithMonitor()
 
 
-def trace(
-    name: str, tags: list[str] | None = None, metadata: dict[str, Any] | None = None
-):
+def trace(name: str, tags: list[str] | None = None, metadata: dict[str, Any] | None = None):
     """
     Convenience decorator for tracing.
 
@@ -161,4 +155,3 @@ def trace(
         Decorated function
     """
     return langsmith_monitor.trace(name=name, tags=tags, metadata=metadata)
-

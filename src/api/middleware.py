@@ -54,9 +54,7 @@ class RateLimiter:
 
         # Clean old requests
         self.requests[identifier] = [
-            req_time
-            for req_time in self.requests[identifier]
-            if req_time > minute_ago
+            req_time for req_time in self.requests[identifier] if req_time > minute_ago
         ]
 
         # Check limits
@@ -199,4 +197,3 @@ async def rate_limit_middleware(request: Request):
                 "Retry-After": "60",
             },
         )
-

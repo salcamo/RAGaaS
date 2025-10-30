@@ -166,9 +166,7 @@ async def delete_document(document_id: str) -> dict[str, Any]:
         weaviate_client = WeaviateClient()
         await weaviate_client.connect()
 
-        deleted_count = await weaviate_client.delete_by_filter(
-            filters={"document_id": document_id}
-        )
+        deleted_count = await weaviate_client.delete_by_filter(filters={"document_id": document_id})
 
         await weaviate_client.disconnect()
 
@@ -211,4 +209,3 @@ async def get_document_stats() -> dict[str, Any]:
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f"Error retrieving statistics: {str(e)}",
         )
-

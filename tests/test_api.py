@@ -31,9 +31,7 @@ class TestQueryEndpoints:
     async def test_query_endpoint_validation(self, client):
         """Test query validation."""
         # Empty query
-        response = client.post(
-            "/api/v1/query", json={"query": "", "top_k": 5}
-        )
+        response = client.post("/api/v1/query", json={"query": "", "top_k": 5})
 
         assert response.status_code == 422  # Validation error
 
@@ -64,4 +62,3 @@ class TestIngestionEndpoints:
 
         # Should return stats even if empty
         assert response.status_code in [200, 500]  # 500 if Weaviate not available
-

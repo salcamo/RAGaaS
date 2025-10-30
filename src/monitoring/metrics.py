@@ -177,4 +177,3 @@ class Timer:
         """Stop timer."""
         self.elapsed_ms = (time.time() - self.start_time) * 1000
         logger.debug(f"{self.name} took {self.elapsed_ms:.2f}ms")
-

@@ -113,4 +113,3 @@ class HybridRetriever:
             similarity_threshold=similarity_threshold,
             filters=filters,
         )
-

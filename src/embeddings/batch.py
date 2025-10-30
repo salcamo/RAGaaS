@@ -44,9 +44,7 @@ class BatchEmbedder:
         async with self.semaphore:
             return await self.embedding_service.embed_documents(texts)
 
-    async def embed_chunks(
-        self, chunks: list[dict[str, Any]]
-    ) -> list[dict[str, Any]]:
+    async def embed_chunks(self, chunks: list[dict[str, Any]]) -> list[dict[str, Any]]:
         """
         Embed chunks with metadata.
 
@@ -65,12 +63,11 @@ class BatchEmbedder:
         texts = [chunk["content"] for chunk in chunks]
 
         # Split into batches
-        batches = [
-            texts[i : i + self.batch_size]
-            for i in range(0, len(texts), self.batch_size)
-        ]
+        batches = [texts[i : i + self.batch_size] for i in range(0, len(texts), self.batch_size)]
 
-        logger.info(f"Processing {len(batches)} batches with up to {self.max_concurrent} concurrent requests")
+        logger.info(
+            f"Processing {len(batches)} batches with up to {self.max_concurrent} concurrent requests"
+        )
 
         # Embed batches concurrently
         try:
@@ -143,4 +140,3 @@ class EmbeddingCache:
             "misses": self.misses,
             "hit_rate": hit_rate,
         }
-

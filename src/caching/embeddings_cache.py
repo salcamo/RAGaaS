@@ -106,16 +106,12 @@ class EmbeddingsCache:
 
         try:
             cache_key = self._get_cache_key(text, model)
-            await self.redis_client.setex(
-                cache_key, self.ttl_seconds, json.dumps(embedding)
-            )
+            await self.redis_client.setex(cache_key, self.ttl_seconds, json.dumps(embedding))
 
         except Exception as e:
             logger.error(f"Error caching embedding: {e}")
 
-    async def get_batch(
-        self, texts: list[str], model: str
-    ) -> dict[int, list[float]]:
+    async def get_batch(self, texts: list[str], model: str) -> dict[int, list[float]]:
         """
         Get multiple cached embeddings.
 
@@ -138,9 +134,7 @@ class EmbeddingsCache:
 
         return cached_embeddings
 
-    async def set_batch(
-        self, texts: list[str], model: str, embeddings: list[list[float]]
-    ) -> None:
+    async def set_batch(self, texts: list[str], model: str, embeddings: list[list[float]]) -> None:
         """
         Cache multiple embeddings.
 
@@ -185,4 +179,3 @@ class EmbeddingsCache:
                 "misses": self.misses,
                 "hit_rate": hit_rate,
             }
-

@@ -45,9 +45,7 @@ class TextChunker:
             length_function=len,
         )
 
-    def chunk_text(
-        self, text: str, metadata: dict[str, Any] | None = None
-    ) -> list[dict[str, Any]]:
+    def chunk_text(self, text: str, metadata: dict[str, Any] | None = None) -> list[dict[str, Any]]:
         """
         Chunk text into smaller pieces.
 
@@ -112,4 +110,3 @@ class SemanticChunker:
         logger.warning("Semantic chunking not yet implemented, using character-based")
         chunker = TextChunker(chunk_size=self.max_chunk_size)
         return chunker.chunk_text(text, metadata)
-

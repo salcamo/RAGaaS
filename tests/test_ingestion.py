@@ -88,4 +88,3 @@ class TestDocumentIngestionPipeline:
 
         assert not is_valid
         assert "empty" in error.lower()
-
