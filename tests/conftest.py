@@ -1,8 +1,8 @@
 """Pytest configuration and fixtures."""
 
 import asyncio
+from collections.abc import AsyncGenerator
 from pathlib import Path
-from typing import AsyncGenerator
 
 import pytest
 from fastapi.testclient import TestClient
@@ -54,7 +54,6 @@ async def app():
 @pytest.fixture
 async def client(app) -> AsyncGenerator:
     """Get test client."""
-    from fastapi.testclient import TestClient
 
     with TestClient(app) as test_client:
         yield test_client

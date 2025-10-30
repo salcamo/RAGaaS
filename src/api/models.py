@@ -2,7 +2,7 @@
 
 from datetime import datetime
 from enum import Enum
-from typing import Any, Optional
+from typing import Any
 
 from pydantic import BaseModel, Field
 
@@ -37,10 +37,10 @@ class DocumentMetadata(BaseModel):
 
     filename: str
     document_type: DocumentType
-    page_count: Optional[int] = None
+    page_count: int | None = None
     upload_timestamp: datetime
-    user_id: Optional[str] = None
-    project_id: Optional[str] = None
+    user_id: str | None = None
+    project_id: str | None = None
     custom_metadata: dict[str, Any] = Field(default_factory=dict)
 
 
@@ -65,7 +65,7 @@ class QueryRequest(BaseModel):
     )
     use_cache: bool = Field(default=True, description="Whether to use semantic caching")
     stream: bool = Field(default=False, description="Stream the response")
-    project_id: Optional[str] = Field(default=None, description="Filter by project ID")
+    project_id: str | None = Field(default=None, description="Filter by project ID")
 
 
 class SourceDocument(BaseModel):
@@ -84,13 +84,13 @@ class QueryResponse(BaseModel):
     sources: list[SourceDocument]
     cached: bool = Field(default=False, description="Whether response was served from cache")
     latency_ms: float
-    token_count: Optional[int] = None
-    cost_usd: Optional[float] = None
+    token_count: int | None = None
+    cost_usd: float | None = None
 
 
 class ErrorResponse(BaseModel):
     """Error response model."""
 
     error: str
-    detail: Optional[str] = None
+    detail: str | None = None
     timestamp: datetime = Field(default_factory=datetime.utcnow)

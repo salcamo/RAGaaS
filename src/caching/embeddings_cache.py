@@ -146,7 +146,7 @@ class EmbeddingsCache:
         if not self.redis_client:
             await self.connect()
 
-        for text, embedding in zip(texts, embeddings):
+        for text, embedding in zip(texts, embeddings, strict=False):
             await self.set(text, model, embedding)
 
     async def get_stats(self) -> dict[str, Any]:

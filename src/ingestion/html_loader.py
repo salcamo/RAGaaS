@@ -21,7 +21,7 @@ class HTMLLoader(DocumentLoader):
     def validate(self) -> bool:
         """Validate the HTML can be parsed."""
         try:
-            with open(self.file_path, "r", encoding="utf-8") as f:
+            with open(self.file_path, encoding="utf-8") as f:
                 content = f.read()
                 BeautifulSoup(content, "lxml")
             return True
@@ -40,7 +40,7 @@ class HTMLLoader(DocumentLoader):
             raise ValueError(f"Invalid HTML file: {self.file_path}")
 
         try:
-            with open(self.file_path, "r", encoding="utf-8") as f:
+            with open(self.file_path, encoding="utf-8") as f:
                 content = f.read()
 
             soup = BeautifulSoup(content, "lxml")
@@ -118,7 +118,7 @@ class PlainTextLoader(DocumentLoader):
     def validate(self) -> bool:
         """Validate the file can be read as text."""
         try:
-            with open(self.file_path, "r", encoding="utf-8") as f:
+            with open(self.file_path, encoding="utf-8") as f:
                 f.read()
             return True
         except Exception as e:
@@ -136,7 +136,7 @@ class PlainTextLoader(DocumentLoader):
             raise ValueError(f"Invalid text file: {self.file_path}")
 
         try:
-            with open(self.file_path, "r", encoding="utf-8") as f:
+            with open(self.file_path, encoding="utf-8") as f:
                 content = f.read()
 
             if not content.strip():

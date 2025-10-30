@@ -5,7 +5,7 @@ from pathlib import Path
 from typing import Any
 
 from src.config import get_settings
-from src.ingestion.base import Document, DocumentLoader
+from src.ingestion.base import DocumentLoader
 from src.ingestion.chunking import TextChunker
 from src.ingestion.docx_loader import DOCXLoader
 from src.ingestion.html_loader import HTMLLoader, PlainTextLoader

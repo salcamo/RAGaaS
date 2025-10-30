@@ -81,7 +81,7 @@ class BatchEmbedder:
 
             # Add embeddings to chunks
             embedded_chunks = []
-            for chunk, embedding in zip(chunks, all_embeddings):
+            for chunk, embedding in zip(chunks, all_embeddings, strict=False):
                 embedded_chunk = {
                     **chunk,
                     "embedding": embedding,
