@@ -258,7 +258,7 @@ class WeaviateClient:
             await self.connect()
 
         try:
-            collection = self.client.collections.get(self.collection_name)
+            # collection = self.client.collections.get(self.collection_name)
 
             # TODO: Implement deletion with Weaviate v4 filters
             logger.warning("Deletion by filter not yet fully implemented")

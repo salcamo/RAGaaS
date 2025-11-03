@@ -1,10 +1,11 @@
 """Tests for vector store operations."""
 
-import pytest
-from unittest.mock import AsyncMock, MagicMock, patch
+from unittest.mock import MagicMock, patch
 
-from src.vector_store.weaviate_client import WeaviateClient
+import pytest
+
 from src.vector_store.schema import WeaviateSchema
+from src.vector_store.weaviate_client import WeaviateClient
 
 
 class TestWeaviateClient:

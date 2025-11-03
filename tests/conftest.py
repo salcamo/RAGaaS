@@ -58,11 +58,11 @@ def sample_text() -> str:
     return """
     This is a sample document for testing the RAG system.
     It contains multiple paragraphs to test chunking.
-    
+
     The system should be able to process this text,
     chunk it appropriately, generate embeddings,
     and store it in the vector database.
-    
+
     This allows for testing the end-to-end pipeline.
     """
 

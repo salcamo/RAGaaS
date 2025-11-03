@@ -1,16 +1,17 @@
 """Tests for monitoring functionality."""
 
-import pytest
 from datetime import datetime
 from unittest.mock import MagicMock, patch
 
+import pytest
+
+from src.monitoring.langsmith import LangSmithMonitor
 from src.monitoring.metrics import (
     IngestionMetrics,
     MetricsCollector,
     QueryMetrics,
     Timer,
 )
-from src.monitoring.langsmith import LangSmithMonitor
 
 
 class TestQueryMetrics:

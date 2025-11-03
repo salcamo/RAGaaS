@@ -13,8 +13,8 @@ from src.config import get_settings
 from src.embeddings.batch import BatchEmbedder
 from src.embeddings.providers import EmbeddingService
 from src.ingestion.pipeline import DocumentIngestionPipeline
-from src.monitoring.metrics import IngestionMetrics, Timer, metrics_collector
 from src.monitoring.langsmith import trace
+from src.monitoring.metrics import IngestionMetrics, metrics_collector
 from src.vector_store.weaviate_client import WeaviateClient
 
 logger = logging.getLogger(__name__)
@@ -181,7 +181,7 @@ async def upload_document(
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f"Error processing document: {str(e)}",
-        )
+        ) from e
 
 
 @router.delete("/documents/{document_id}")
@@ -215,7 +215,7 @@ async def delete_document(document_id: str) -> dict[str, Any]:
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f"Error deleting document: {str(e)}",
-        )
+        ) from e
 
 
 @router.get("/documents/stats")
@@ -241,4 +241,4 @@ async def get_document_stats() -> dict[str, Any]:
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f"Error retrieving statistics: {str(e)}",
-        )
+        ) from e

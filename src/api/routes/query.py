@@ -11,7 +11,7 @@ from src.api.models import QueryRequest, QueryResponse
 from src.config import get_settings
 from src.embeddings.providers import EmbeddingService
 from src.monitoring.langsmith import trace
-from src.monitoring.metrics import QueryMetrics, Timer, metrics_collector
+from src.monitoring.metrics import QueryMetrics, metrics_collector
 from src.retrieval.rag import RAGChain
 from src.retrieval.retriever import SemanticRetriever
 from src.vector_store.weaviate_client import WeaviateClient
@@ -119,7 +119,7 @@ async def query_documents(request: QueryRequest) -> QueryResponse:
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f"Error processing query: {str(e)}",
-        )
+        ) from e
 
 
 @router.post("/query/stream")
@@ -162,7 +162,7 @@ async def query_documents_stream(request: QueryRequest):
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f"Error processing query: {str(e)}",
-        )
+        ) from e
 
 
 @router.get("/search")
@@ -234,4 +234,4 @@ async def search_documents(
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f"Error searching documents: {str(e)}",
-        )
+        ) from e

@@ -1,10 +1,11 @@
 """Tests for embedding services and batch processing."""
 
-import pytest
 from unittest.mock import AsyncMock, MagicMock, patch
 
+import pytest
+
 from src.embeddings.batch import BatchEmbedder
-from src.embeddings.providers import EmbeddingService, EmbeddingProvider
+from src.embeddings.providers import EmbeddingService
 
 
 class TestEmbeddingService:

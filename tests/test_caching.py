@@ -1,8 +1,9 @@
 """Tests for caching functionality."""
 
-import pytest
-from unittest.mock import AsyncMock, MagicMock, patch
 import json
+from unittest.mock import AsyncMock, patch
+
+import pytest
 
 from src.caching.embeddings_cache import EmbeddingsCache
 from src.caching.semantic_cache import SemanticCache

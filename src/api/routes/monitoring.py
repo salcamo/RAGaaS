@@ -4,8 +4,8 @@ import logging
 
 from fastapi import APIRouter, HTTPException
 
-from src.monitoring.metrics import metrics_collector
 from src.monitoring.langsmith import langsmith_monitor
+from src.monitoring.metrics import metrics_collector
 
 logger = logging.getLogger(__name__)
 router = APIRouter()
@@ -27,7 +27,7 @@ async def get_metrics():
         }
     except Exception as e:
         logger.error(f"Error fetching metrics: {e}")
-        raise HTTPException(status_code=500, detail="Failed to fetch metrics")
+        raise HTTPException(status_code=500, detail="Failed to fetch metrics") from e
 
 
 @router.get("/metrics/queries")
@@ -46,7 +46,7 @@ async def get_query_metrics():
         }
     except Exception as e:
         logger.error(f"Error fetching query metrics: {e}")
-        raise HTTPException(status_code=500, detail="Failed to fetch query metrics")
+        raise HTTPException(status_code=500, detail="Failed to fetch query metrics") from e
 
 
 @router.get("/metrics/ingestion")
@@ -65,7 +65,7 @@ async def get_ingestion_metrics():
         }
     except Exception as e:
         logger.error(f"Error fetching ingestion metrics: {e}")
-        raise HTTPException(status_code=500, detail="Failed to fetch ingestion metrics")
+        raise HTTPException(status_code=500, detail="Failed to fetch ingestion metrics") from e
 
 
 @router.get("/metrics/langsmith/runs")
@@ -91,7 +91,7 @@ async def get_langsmith_runs(limit: int = 100):
         }
     except Exception as e:
         logger.error(f"Error fetching LangSmith runs: {e}")
-        raise HTTPException(status_code=500, detail="Failed to fetch LangSmith runs")
+        raise HTTPException(status_code=500, detail="Failed to fetch LangSmith runs") from e
 
 
 @router.get("/health/metrics")

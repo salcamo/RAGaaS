@@ -1,7 +1,7 @@
 """Tests for API endpoints."""
 
+
 import pytest
-from unittest.mock import AsyncMock, MagicMock, patch
 
 
 class TestHealthEndpoints:
