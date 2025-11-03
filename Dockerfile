@@ -1,7 +1,7 @@
 # Multi-stage build for optimized image size
 
 # Stage 1: Builder
-FROM python:3.11-slim as builder
+FROM python:3.14-slim as builder
 
 # Install system dependencies
 RUN apt-get update && apt-get install -y \
@@ -26,7 +26,7 @@ RUN poetry config virtualenvs.create false
 RUN poetry install --no-interaction --no-ansi --only main
 
 # Stage 2: Runtime
-FROM python:3.11-slim
+FROM python:3.14-slim
 
 # Install runtime system dependencies
 RUN apt-get update && apt-get install -y \
