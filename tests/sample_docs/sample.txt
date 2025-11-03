@@ -1,0 +1,24 @@
+This is a sample text document for testing the RAG system.
+
+The document contains multiple paragraphs to test various aspects of document ingestion.
+
+Document processing is a crucial part of any RAG system. It involves:
+1. Loading documents from various sources
+2. Extracting text content
+3. Chunking the text into manageable pieces
+4. Creating embeddings for semantic search
+5. Storing in a vector database
+
+This sample document helps test the complete pipeline from document upload
+to text extraction, chunking, and ultimately storage in the vector store.
+
+The system should handle various document formats including:
+- Plain text files (.txt)
+- PDF documents (.pdf)
+- Microsoft Word documents (.docx)
+- HTML files (.html)
+- Markdown files (.md)
+
+Each format requires specific handling to extract clean, usable text while
+preserving important metadata like document structure, headings, and page numbers.
+

@@ -82,9 +82,30 @@ curl -X POST http://localhost:8000/api/v1/query \
 # - Latency metrics
 ```
 
-## 6. Explore the API
+## 6. View Metrics
+
+```bash
+# Check system metrics
+curl http://localhost:8000/api/v1/metrics
+
+# Response includes:
+# - Query performance (latency, cache hit rate)
+# - Ingestion stats (documents, chunks)
+# - Cost tracking
+# - Error rates
+```
+
+## 7. Explore the API
 
 Visit http://localhost:8000/docs for interactive API documentation (Swagger UI).
+
+### Key Endpoints:
+
+- **POST /api/v1/documents/upload** - Upload documents
+- **POST /api/v1/query** - Query with RAG
+- **GET /api/v1/search** - Semantic search only
+- **GET /api/v1/metrics** - System metrics
+- **GET /health** - Health check
 
 ## Common Issues
 
@@ -145,7 +166,34 @@ time curl -X POST ... # ~100ms
 python examples/basic_usage.py
 ```
 
-### 4. Monitor with LangSmith
+### 4. Monitor Performance
+
+#### Built-in Metrics API
+
+```bash
+# View all metrics
+curl http://localhost:8000/api/v1/metrics
+
+# Query-specific metrics
+curl http://localhost:8000/api/v1/metrics/queries
+# Returns:
+# - Average latency, p50, p95, p99
+# - Cache hit rate
+# - Error rate
+# - Total cost and token usage
+
+# Ingestion metrics
+curl http://localhost:8000/api/v1/metrics/ingestion
+# Returns:
+# - Total documents processed
+# - Total chunks created
+# - Average processing time
+# - Success rate
+```
+
+#### Enable LangSmith Tracing (Optional)
+
+For detailed LLM observability:
 
 1. Sign up at https://smith.langchain.com
 2. Get your API key
@@ -155,8 +203,16 @@ LANGCHAIN_TRACING_V2=true
 LANGCHAIN_API_KEY=your-key
 LANGCHAIN_PROJECT=ragaas-dev
 ```
-4. Restart: `docker-compose restart`
-5. View traces in LangSmith dashboard
+4. Restart: `docker-compose restart api`
+5. View traces at https://smith.langchain.com
+
+```bash
+# Check LangSmith integration
+curl http://localhost:8000/api/v1/health/metrics
+
+# View recent runs via API
+curl http://localhost:8000/api/v1/metrics/langsmith/runs?limit=10
+```
 
 ## Development Mode
 
@@ -205,7 +261,7 @@ For production deployment guides, see:
 docker-compose ps
 
 # View logs for specific service
-docker-compose logs -f weaviate
+docker-compose logs -f api
 
 # Restart a service
 docker-compose restart api
@@ -213,11 +269,67 @@ docker-compose restart api
 # Run tests in Docker
 docker-compose exec api pytest
 
+# Check metrics
+curl http://localhost:8000/api/v1/metrics | jq
+
 # Access Redis CLI
 docker-compose exec redis redis-cli
 
+# Check cache stats
+docker-compose exec redis redis-cli info stats
+
 # Check Weaviate schema
 curl http://localhost:8080/v1/schema
+
+# View Prometheus metrics
+curl http://localhost:8000/metrics
+```
+
+## Monitoring in Production
+
+### Prometheus + Grafana (Recommended)
+
+```bash
+# Start with full monitoring stack
+docker-compose -f docker-compose.monitoring.yml up -d
+
+# Access Grafana
+open http://localhost:3000
+# Default credentials: admin/admin
+
+# Prometheus UI
+open http://localhost:9090
+```
+
+Pre-configured Grafana dashboards include:
+- Request latency (p50, p95, p99)
+- Request rate and error rate
+- Cache hit ratio
+- Resource usage (CPU, memory)
+- Cost tracking
+
+### Custom Metrics Integration
+
+The metrics API returns JSON, perfect for integration with:
+- **DataDog**: Use the HTTP API integration
+- **New Relic**: Custom events API
+- **CloudWatch**: Custom metrics
+- **Your own dashboard**: Poll `/api/v1/metrics` endpoint
+
+Example integration:
+
+```python
+import requests
+import time
+
+while True:
+    metrics = requests.get("http://localhost:8000/api/v1/metrics").json()
+    
+    # Send to your monitoring service
+    print(f"Avg Latency: {metrics['query']['avg_latency_ms']}ms")
+    print(f"Cache Hit Rate: {metrics['query']['cache_hit_rate']}")
+    
+    time.sleep(60)  # Poll every minute
 ```
 
 ---

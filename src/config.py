@@ -89,6 +89,7 @@ class Settings(BaseSettings):
     rate_limit_burst: int = Field(default=20, description="Burst allowance for rate limiting")
 
     # File Upload
+    upload_dir: str = Field(default="/app/uploads", description="Upload directory path")
     max_upload_size_mb: int = Field(default=50, description="Maximum upload size in MB")
     allowed_extensions: str = Field(
         default="pdf,docx,html,txt,md", description="Allowed file extensions (comma-separated)"

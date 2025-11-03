@@ -43,6 +43,10 @@ jobs:
         run: poetry install --no-interaction
 
       - name: Run tests with coverage
+        env:
+          SECRET_KEY: test-secret-key-min-32-characters-long
+          OPENAI_API_KEY: test-openai-api-key
+          ENVIRONMENT: development
         run: |
           poetry run pytest --cov=src --cov-report=xml --cov-report=term-missing
 

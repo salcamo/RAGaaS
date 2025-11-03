@@ -1,11 +1,35 @@
 """Pytest configuration and fixtures."""
 
 import asyncio
+import os
 from collections.abc import AsyncGenerator
 from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
+
+
+def pytest_configure(config):
+    """Set up test environment before collection starts."""
+    import tempfile
+
+    # Create a temporary directory for uploads during tests
+    temp_dir = tempfile.mkdtemp(prefix="ragaas_test_uploads_")
+
+    os.environ.setdefault("SECRET_KEY", "test-secret-key-min-32-characters-long")
+    os.environ.setdefault("OPENAI_API_KEY", "test-openai-api-key")
+    os.environ.setdefault("ENVIRONMENT", "development")
+    os.environ.setdefault("UPLOAD_DIR", temp_dir)
+
+
+@pytest.fixture(scope="session", autouse=True)
+def clear_settings_cache():
+    """Clear settings cache before and after tests."""
+    from src.config import get_settings
+
+    get_settings.cache_clear()
+    yield
+    get_settings.cache_clear()
 
 
 @pytest.fixture(scope="session")

@@ -1,6 +1,7 @@
 """Document ingestion API endpoints."""
 
 import logging
+import time
 import uuid
 from pathlib import Path
 from typing import Any
@@ -12,6 +13,8 @@ from src.config import get_settings
 from src.embeddings.batch import BatchEmbedder
 from src.embeddings.providers import EmbeddingService
 from src.ingestion.pipeline import DocumentIngestionPipeline
+from src.monitoring.metrics import IngestionMetrics, Timer, metrics_collector
+from src.monitoring.langsmith import trace
 from src.vector_store.weaviate_client import WeaviateClient
 
 logger = logging.getLogger(__name__)
@@ -20,11 +23,12 @@ settings = get_settings()
 router = APIRouter()
 
 # Global instances (in production, these would be dependency-injected)
-_upload_dir = Path("/app/uploads")
+_upload_dir = Path(settings.upload_dir)
 _upload_dir.mkdir(parents=True, exist_ok=True)
 
 
 @router.post("/documents/upload", response_model=DocumentUploadResponse)
+@trace(name="document_upload", tags=["ingestion", "api"])
 async def upload_document(
     file: UploadFile = File(...),
     project_id: str | None = Form(None),
@@ -52,6 +56,15 @@ async def upload_document(
     """
     logger.info(f"Received upload request for file: {file.filename}")
 
+    # Initialize metrics tracking
+    start_time = time.time()
+    ingestion_metrics = IngestionMetrics(
+        filename=file.filename,
+        document_id="",
+        file_size_bytes=0,
+        embedding_provider=embedding_provider,
+    )
+
     try:
         # Validate file extension
         file_extension = Path(file.filename).suffix.lower().lstrip(".")
@@ -64,10 +77,12 @@ async def upload_document(
 
         # Generate unique document ID
         document_id = str(uuid.uuid4())
+        ingestion_metrics.document_id = document_id
 
         # Save uploaded file temporarily
         file_path = _upload_dir / f"{document_id}_{file.filename}"
         content = await file.read()
+        ingestion_metrics.file_size_bytes = len(content)
 
         if len(content) > settings.max_upload_size_bytes:
             raise HTTPException(
@@ -102,8 +117,10 @@ async def upload_document(
             )
 
         logger.info(f"Document processed into {len(chunks)} chunks")
+        ingestion_metrics.chunk_count = len(chunks)
 
         # Generate embeddings
+        embedding_start = time.time()
         embedding_service = EmbeddingService(provider=embedding_provider)
         batch_embedder = BatchEmbedder(
             embedding_service=embedding_service,
@@ -111,6 +128,7 @@ async def upload_document(
         )
 
         embedded_chunks = await batch_embedder.embed_chunks(chunks)
+        ingestion_metrics.embedding_latency_ms = (time.time() - embedding_start) * 1000
 
         # Store in Weaviate
         weaviate_client = WeaviateClient()
@@ -127,6 +145,11 @@ async def upload_document(
         # Clean up temporary file
         file_path.unlink()
 
+        # Record metrics
+        ingestion_metrics.total_latency_ms = (time.time() - start_time) * 1000
+        ingestion_metrics.success = True
+        metrics_collector.record_ingestion(ingestion_metrics)
+
         logger.info(f"Successfully processed document {document_id}")
 
         return DocumentUploadResponse(
@@ -139,9 +162,19 @@ async def upload_document(
         )
 
     except HTTPException:
+        # Record metrics for HTTP errors
+        ingestion_metrics.success = False
+        ingestion_metrics.error = "Validation error"
+        ingestion_metrics.total_latency_ms = (time.time() - start_time) * 1000
+        metrics_collector.record_ingestion(ingestion_metrics)
         raise
     except Exception as e:
         logger.error(f"Error processing upload: {e}")
+        # Record metrics for errors
+        ingestion_metrics.success = False
+        ingestion_metrics.error = str(e)
+        ingestion_metrics.total_latency_ms = (time.time() - start_time) * 1000
+        metrics_collector.record_ingestion(ingestion_metrics)
         # Clean up on error
         if file_path.exists():
             file_path.unlink()

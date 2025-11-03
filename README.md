@@ -11,11 +11,16 @@ Production-ready RAG (Retrieval-Augmented Generation) system with comprehensive 
 - **Flexible Embedding Models**: OpenAI, Cohere, open-source sentence-transformers
 - **Vector Database**: Weaviate with multi-tenancy support
 - **Semantic Caching**: Redis-based caching with similarity matching
-- **Production Monitoring**: LangSmith integration for LLM observability
+- **Comprehensive Monitoring**: 
+  - Built-in metrics API with latency tracking (p50, p95, p99)
+  - LangSmith integration for LLM observability and tracing
+  - Query and ingestion performance metrics
+  - Cache hit rate monitoring
+  - Cost and token usage tracking
+- **Prometheus Metrics**: Native Prometheus instrumentation for production monitoring
 - **Authentication & Rate Limiting**: JWT-based auth with configurable rate limits
-- **Multi-Cloud Ready**: Docker-based deployment with guides for AWS, GCP, Azure.
+- **Multi-Cloud Ready**: Docker-based deployment with guides for AWS, GCP, Azure
 - **API-First Design**: RESTful API with OpenAPI documentation
-- **Cost Tracking**: Built-in cost tracking and optimization features
 
 ## 📋 Prerequisites
 
@@ -109,13 +114,79 @@ TOP_K_RESULTS=5
 SIMILARITY_THRESHOLD=0.6
 ```
 
+## 📊 Monitoring
+
+RAGaaS includes comprehensive monitoring out of the box:
+
+### Built-in Metrics API
+
+```bash
+# Get all metrics
+curl http://localhost:8000/api/v1/metrics
+
+# Query-specific metrics (latency, cache hit rate, costs)
+curl http://localhost:8000/api/v1/metrics/queries
+
+# Ingestion metrics (documents processed, chunks created)
+curl http://localhost:8000/api/v1/metrics/ingestion
+
+# Health check for metrics collection
+curl http://localhost:8000/api/v1/health/metrics
+```
+
+### Metrics Included
+
+**Query Metrics:**
+- Average, p50, p95, p99 latency
+- Cache hit rate
+- Error rate
+- Total cost (USD)
+- Token usage
+
+**Ingestion Metrics:**
+- Documents processed
+- Total chunks created
+- Average processing time
+- Success rate
+- Embedding latency
+
+### LangSmith Integration (Optional)
+
+Enable LLM tracing and observability:
+
+```bash
+# Add to .env
+LANGCHAIN_TRACING_V2=true
+LANGCHAIN_API_KEY=your-key
+LANGCHAIN_PROJECT=ragaas
+
+# View LangSmith runs via API
+curl http://localhost:8000/api/v1/metrics/langsmith/runs
+```
+
+Visit [LangSmith](https://smith.langchain.com) to view detailed traces, prompts, and responses.
+
+### Prometheus Metrics
+
+For production monitoring, Prometheus metrics are automatically exposed:
+
+```bash
+# Access metrics endpoint
+curl http://localhost:8000/metrics
+
+# Start with monitoring stack
+docker-compose -f docker-compose.monitoring.yml up -d
+```
+
+Grafana dashboards available at `http://localhost:3000` (admin/admin)
+
 ## 💻 Development
 
 ```bash
 # Run tests
 make test
 
-# Run tests with coverage
+# Run tests with coverage (target: 30%+)
 make test-coverage
 
 # Lint code
@@ -134,15 +205,18 @@ make logs
 RAGaaS/
 ├── src/
 │   ├── api/              # API routes and middleware
+│   │   └── routes/       # API endpoints (ingest, query, monitoring)
 │   ├── ingestion/        # Document processing
 │   ├── embeddings/       # Embedding providers
 │   ├── retrieval/        # RAG logic
 │   ├── vector_store/     # Weaviate client
-│   ├── caching/          # Redis caching
-│   └── monitoring/       # LangSmith integration
-├── tests/                # Test suite
+│   ├── caching/          # Redis caching (semantic + embeddings)
+│   └── monitoring/       # Metrics collection & LangSmith integration
+├── tests/                # Test suite (42%+ coverage)
 ├── docs/                 # Documentation
+│   └── deployment/       # Cloud deployment guides
 ├── examples/             # Usage examples
+├── .github/workflows/    # CI/CD pipelines
 └── docker-compose.yml    # Service orchestration
 ```
 

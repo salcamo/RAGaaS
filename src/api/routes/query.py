@@ -1,6 +1,7 @@
 """Query API endpoints for RAG."""
 
 import logging
+import time
 from typing import Any
 
 from fastapi import APIRouter, HTTPException, status
@@ -9,6 +10,8 @@ from fastapi.responses import StreamingResponse
 from src.api.models import QueryRequest, QueryResponse
 from src.config import get_settings
 from src.embeddings.providers import EmbeddingService
+from src.monitoring.langsmith import trace
+from src.monitoring.metrics import QueryMetrics, Timer, metrics_collector
 from src.retrieval.rag import RAGChain
 from src.retrieval.retriever import SemanticRetriever
 from src.vector_store.weaviate_client import WeaviateClient
@@ -43,6 +46,7 @@ async def _get_rag_chain() -> RAGChain:
 
 
 @router.post("/query", response_model=QueryResponse)
+@trace(name="query_documents", tags=["query", "rag", "api"])
 async def query_documents(request: QueryRequest) -> QueryResponse:
     """
     Query documents using RAG.
@@ -60,6 +64,10 @@ async def query_documents(request: QueryRequest) -> QueryResponse:
         RAG response with answer and sources
     """
     logger.info(f"Received query: {request.query[:100]}...")
+
+    # Initialize metrics
+    start_time = time.time()
+    query_metrics = QueryMetrics(query=request.query)
 
     try:
         # Get RAG chain
@@ -88,12 +96,26 @@ async def query_documents(request: QueryRequest) -> QueryResponse:
             token_count=result.get("token_count"),
         )
 
+        # Record metrics
+        query_metrics.latency_ms = (time.time() - start_time) * 1000
+        query_metrics.retrieval_latency_ms = result.get("retrieval_latency_ms", 0)
+        query_metrics.generation_latency_ms = result.get("generation_latency_ms", 0)
+        query_metrics.documents_retrieved = len(result["sources"])
+        query_metrics.tokens_used = result.get("token_count", 0)
+        query_metrics.cached = result.get("cached", False)
+        query_metrics.cost_usd = result.get("cost_usd", 0.0)
+        metrics_collector.record_query(query_metrics)
+
         logger.info(f"Query completed in {response.latency_ms:.2f}ms")
 
         return response
 
     except Exception as e:
         logger.error(f"Error processing query: {e}")
+        # Record error metrics
+        query_metrics.latency_ms = (time.time() - start_time) * 1000
+        query_metrics.error = str(e)
+        metrics_collector.record_query(query_metrics)
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f"Error processing query: {str(e)}",
@@ -101,6 +123,7 @@ async def query_documents(request: QueryRequest) -> QueryResponse:
 
 
 @router.post("/query/stream")
+@trace(name="query_documents_stream", tags=["query", "rag", "stream", "api"])
 async def query_documents_stream(request: QueryRequest):
     """
     Query documents with streaming response.
@@ -143,6 +166,7 @@ async def query_documents_stream(request: QueryRequest):
 
 
 @router.get("/search")
+@trace(name="search_documents", tags=["search", "retrieval", "api"])
 async def search_documents(
     query: str,
     top_k: int = 5,
@@ -164,6 +188,8 @@ async def search_documents(
         List of relevant documents
     """
     logger.info(f"Received search query: {query[:100]}...")
+
+    start_time = time.time()
 
     try:
         # Initialize components
@@ -192,10 +218,15 @@ async def search_documents(
 
         await weaviate_client.disconnect()
 
+        # Log search metrics
+        search_latency = (time.time() - start_time) * 1000
+        logger.info(f"Search completed: {len(documents)} docs in {search_latency:.2f}ms")
+
         return {
             "query": query,
             "documents": documents,
             "count": len(documents),
+            "latency_ms": search_latency,
         }
 
     except Exception as e:
