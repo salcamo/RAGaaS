@@ -171,9 +171,7 @@ class TestMetricsCollector:
     def test_get_all_stats(self, collector):
         """Test get_all_stats returns both query and ingestion."""
         query_metrics = QueryMetrics(query="test", latency_ms=50.0)
-        ingestion_metrics = IngestionMetrics(
-            filename="test.pdf", document_id="123", chunk_count=5
-        )
+        ingestion_metrics = IngestionMetrics(filename="test.pdf", document_id="123", chunk_count=5)
 
         collector.record_query(query_metrics)
         collector.record_ingestion(ingestion_metrics)
@@ -295,4 +293,3 @@ class TestLangSmithMonitor:
             assert len(runs) == 1
             assert runs[0]["name"] == "test_run"
             assert runs[0]["status"] == "success"
-

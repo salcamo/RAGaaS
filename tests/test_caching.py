@@ -25,6 +25,7 @@ class TestEmbeddingsCache:
     @pytest.fixture
     async def cache(self, mock_redis):
         """Create cache instance with mocked Redis."""
+
         async def mock_from_url_async(*args, **kwargs):
             return mock_redis
 
@@ -128,6 +129,7 @@ class TestSemanticCache:
     @pytest.fixture
     async def semantic_cache(self, mock_redis):
         """Create semantic cache instance."""
+
         async def mock_from_url_async(*args, **kwargs):
             return mock_redis
 
@@ -186,6 +188,7 @@ class TestSemanticCache:
 
     async def test_clear_cache(self, semantic_cache, mock_redis):
         """Test clearing cache."""
+
         # Mock scan_iter as async generator
         async def mock_scan_iter(match):
             yield "rag:cache:key1"
